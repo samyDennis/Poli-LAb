@@ -11,3 +11,4 @@ On the Mac:
 Automations (Shortcuts > Automation, Run Immediately, can't be imported):
 - App: Instagram is opened -> Run Home Gate
 - Time of Day 11:15, 12:45, 17:45, 20:15 -> Run Home Gate (kicks you out when a break ends)
+- Location: Arrive at home -> Run Home Gate (kicks you out if you walk home mid-scroll)

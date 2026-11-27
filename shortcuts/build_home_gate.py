@@ -101,12 +101,16 @@ def if_end(g):
 
 # brk = 1 if now is inside any break slot
 for start, end in BREAKS:
-    g1, g2, one = uid(), uid(), uid()
+    g1, g2, one, txt = uid(), uid(), uid(), uid()
+    ends = end + 1  # 1114 -> 1115 (slots never end on :59)
     actions += [
         if_start(g1, var("now"), GE, start),
         if_start(g2, var("now"), LE, end),
         act("number", WFNumberActionNumber=1, UUID=one),
         act("setvariable", WFVariableName="brk", WFInput=attach(out(one, "Number"))),
+        act("gettext", WFTextActionText=tokens(f"{ends // 100:02d}:{ends % 100:02d}", []),
+            UUID=txt),
+        act("setvariable", WFVariableName="until", WFInput=attach(out(txt, "Text"))),
         if_end(g2),
         if_end(g1),
     ]
@@ -117,6 +121,10 @@ actions += [
     if_start(g_home, out(D, "Calculation Result"), LT, RADIUS_M * RADIUS_M),
     if_start(g_brk, var("brk"), EQ, 0),
     act("returntohomescreen"),
+    if_else(g_brk),
+    act("notification", WFNotificationActionTitle="Break",
+        WFNotificationActionBody=tokens(f"Instagram allowed until {OBJ}. You'll be sent out then.",
+                                        [var("until")])),
     if_end(g_brk),
     if_end(g_home),
 ]
